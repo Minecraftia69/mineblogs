@@ -1,0 +1,148 @@
+
+# 高级 YAML 配置示例
+# 支持多环境、复杂数据结构和引用
+
+# 基础配置
+name: "advanced-project"
+version: "1.0.0"
+description: "一个高级配置示例"
+license: "MIT"
+
+# 作者信息
+author:
+  name: "Your Name"
+  email: "your.email@example.com"
+  url: "https://yourwebsite.com"
+
+# 环境变量配置
+environments:
+  development:
+    debug: true
+    log_level: "debug"
+    database:
+      host: "localhost"
+      port: 5432
+      name: "dev_db"
+  production:
+    debug: false
+    log_level: "error"
+    database:
+      host: "prod-server"
+      port: 5432
+      name: "prod_db"
+  staging:
+    debug: false
+    log_level: "info"
+    database:
+      host: "staging-server"
+      port: 5432
+      name: "staging_db"
+
+# 服务配置
+services:
+  - name: "web-server"
+    type: "http"
+    port: 8080
+    health_check: "/health"
+    endpoints:
+      - path: "/api/v1/users"
+        method: "GET"
+        rate_limit: 100
+      - path: "/api/v1/users"
+        method: "POST"
+        rate_limit: 50
+  - name: "database"
+    type: "sql"
+    port: 5432
+    backup:
+      schedule: "0 0 * * *"
+      retention: 7
+      compression: "gzip"
+
+# 部署配置
+deployment:
+  strategy: "rolling"
+  replicas: 3
+  resources:
+    cpu:
+      request: "500m"
+      limit: "1000m"
+    memory:
+      request: "512Mi"
+      limit: "1Gi"
+  autoscaling:
+    min_replicas: 1
+    max_replicas: 10
+    target_cpu_utilization: 70
+
+# 安全配置
+security:
+  tls:
+    enabled: true
+    certificate:
+      path: "/etc/certs/server.crt"
+      key: "/etc/certs/server.key"
+  authentication:
+    type: "jwt"
+    algorithms: ["HS256", "RS256"]
+    issuer: "auth-service"
+  authorization:
+    roles:
+      admin:
+        permissions: ["read", "write", "delete"]
+      user:
+        permissions: ["read"]
+      guest:
+        permissions: ["read"]
+
+# 监控配置
+monitoring:
+  metrics:
+    enabled: true
+    port: 9090
+    path: "/metrics"
+  tracing:
+    enabled: true
+    provider: "jaeger"
+    endpoint: "http://jaeger-collector:14268/api/traces"
+  logging:
+    level: "info"
+    format: "json"
+    destinations:
+      - type: "file"
+        path: "/var/log/app.log"
+      - type: "stdout"
+        format: "text"
+
+# 配置引用示例
+references:
+  database_url: "postgresql://user:pass@{database.host}:{database.port}/{database.name}"
+  api_base_url: "https://{services[0].name}:{services[0].port}"
+  service_endpoints: "{services[0].endpoints[*].path}"
+
+# 自定义标签
+tags:
+  - "advanced"
+  - "configuration"
+  - "yaml"
+  - "devops"
+  - "infrastructure"
+
+# 依赖配置
+dependencies:
+  runtime:
+    python: ">=3.8"
+    node: ">=14"
+  build:
+    docker: ">=20.10"
+    kubernetes: ">=1.20"
+  test:
+    pytest: ">=6.0"
+    coverage: ">=5.0"
+
+# 脚本配置
+scripts:
+  build: "npm run build"
+  test: "npm test"
+  deploy: "kubectl apply -f deployment.yaml"
+  cleanup: "docker system prune -af"
